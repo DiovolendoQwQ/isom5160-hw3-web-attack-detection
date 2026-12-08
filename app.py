@@ -68,15 +68,20 @@ EXAMPLE_REQUESTS: list[dict[str, str]] = [
         "text": "GET /comment?msg=<script>alert(document.cookie)</script> HTTP/1.1",
     },
     {
-        "name": "Benign HTTP GET Request",
+        "name": "Benign HTTP GET Request (Full Log)",
         "text": (
-            "GET /tienda1/publico/carrito.jsp HTTP/1.1 | Host: localhost:8080 | "
-            "Accept: text/html | Connection: close"
+            "GET, Mozilla/5.0 (compatible; Konqueror/3.5; Linux) KHTML/3.5.8 "
+            "(like Gecko), no-cache, no-cache, text/xml,application/xml,"
+            "application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,"
+            "*/*;q=0.5, x-gzip, x-deflate, gzip, deflate, utf-8, utf-8;q=0.5, "
+            "*;q=0.5, en, localhost:8080, "
+            "JSESSIONID=2DC98A773414038056508272FAC02B4A, close, "
+            "http://localhost:8080/tienda1/publico/carrito.jsp HTTP/1.1"
         ),
     },
     {
-        "name": "Benign API Product Lookup",
-        "text": "GET /api/v2/products?category=books&page=2&sort=price_asc HTTP/1.1",
+        "name": "Benign HTTP Request Line",
+        "text": "GET /tienda1/publico/carrito.jsp HTTP/1.1",
     },
 ]
 
