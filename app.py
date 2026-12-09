@@ -174,6 +174,9 @@ def classify_request(classifier: Any, text: str) -> dict[str, Any]:
     Returns:
         Dictionary with normalized ``label``, ``confidence_pct``, ``title``,
         ``severity``, and ``guidance``.
+
+    Raises:
+        ValueError: If the model returns an unrecognised class label.
     """
     raw_result = classifier(
         text,
@@ -181,7 +184,9 @@ def classify_request(classifier: Any, text: str) -> dict[str, Any]:
         max_length=MAX_TOKEN_LENGTH,
     )[0]
     raw_label = str(raw_result.get("label", "")).strip().lower()
-    normalized_label = RAW_LABEL_NORMALIZATION.get(raw_label, "benign")
+    normalized_label = RAW_LABEL_NORMALIZATION.get(raw_label)
+    if normalized_label is None:
+        raise ValueError(f"Unrecognised model output label: {raw_result.get('label')!r}")
     confidence_pct = float(raw_result.get("score", 0.0)) * 100.0
     display_meta = LABEL_DISPLAY[normalized_label]
 
@@ -304,6 +309,13 @@ def main() -> None:
         try:
             classifier = load_classifier(model_source)
             result = classify_request(classifier, cleaned_text)
+        except ValueError as exc:
+            st.error(
+                "Classification error: the model returned an unrecognised class label "
+                "and could not classify this input safely."
+            )
+            st.caption(f"Technical detail: {exc}")
+            return
         except Exception as exc:
             st.error(
                 "Unable to load or run the fine-tuned model right now. "
